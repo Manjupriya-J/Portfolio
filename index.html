@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manju Priya — Frontend Developer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#0f0f0f',
+            surface: '#161616',
+            card: '#1a1a1a',
+            border: '#2a2a2a',
+            green: '#00ff88',
+            orange: '#ff6b00',
+            muted: '#888',
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #00ff88;
+      --orange: #ff6b00;
+      --bg: #0f0f0f;
+      --surface: #161616;
+      --card: #1a1a1a;
+      --border: #2a2a2a;
+      --muted: #888;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: #e5e5e5;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor-dot {
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s ease;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(0, 255, 136, 0.4);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.15s ease;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 2px; }
+
+    /* Navbar */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 0;
+      transition: all 0.3s ease;
+    }
+    .navbar.scrolled {
+      background: rgba(15, 15, 15, 0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .nav-link {
+      position: relative;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
+      text-decoration: none;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--green);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-primary {
+      background: var(--green);
+      color: #0f0f0f;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      border-radius: 6px;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: none;
+      border: none;
+    }
+    .btn-primary:hover {
+      background: #fff;
+      box-shadow: 0 0 24px rgba(0, 255, 136, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #e5e5e5;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: none;
+    }
+    .btn-outline:hover {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(0, 255, 136, 0.05);
+    }
+
+    .btn-wa {
+      background: #25D366;
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      padding: 14px 28px;
+      border-radius: 8px;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: none;
+    }
+    .btn-wa:hover {
+      background: #1db954;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(37, 211, 102, 0.35);
+    }
+
+    /* Hero section */
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 255, 136, 0.08);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      color: var(--green);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.6); }
+    }
+
+    .hero-heading {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .hero-heading .accent { color: var(--green); }
+    .hero-heading .accent-o { color: var(--orange); }
+
+    /* Abstract visual */
+    .hero-visual {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      max-width: 480px;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      animation: float 8s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      33% { transform: translateY(-20px) rotate(5deg); }
+      66% { transform: translateY(10px) rotate(-3deg); }
+    }
+    .hero-card-float {
+      position: absolute;
+      background: rgba(26, 26, 26, 0.9);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      border-radius: 14px;
+      padding: 14px 18px;
+      animation: float-card 6s ease-in-out infinite;
+    }
+    @keyframes float-card {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    /* Glass card */
+    .glass-card {
+      background: rgba(26, 26, 26, 0.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.35s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(0, 255, 136, 0.25);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 255, 136, 0.08);
+    }
+
+    /* Project cards */
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(0,255,136,0.04), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .project-card:hover {
+      border-color: rgba(0, 255, 136, 0.3);
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 255, 136, 0.08);
+    }
+    .project-card:hover::before { opacity: 1; }
+
+    .project-img-wrap {
+      position: relative;
+      overflow: hidden;
+      height: 220px;
+    }
+    .project-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .project-card:hover .project-img-wrap img { transform: scale(1.06); }
+
+    .project-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, rgba(15,15,15,0.9));
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid rgba(0, 255, 136, 0.25);
+      color: var(--green);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+
+    .bullet-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: #a0a0a0;
+      line-height: 1.5;
+    }
+    .bullet-point::before {
+      content: '→';
+      color: var(--green);
+      font-size: 0.75rem;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    /* Service cards */
+    .service-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--green), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .service-card:hover {
+      border-color: rgba(0, 255, 136, 0.2);
+      background: rgba(26, 26, 26, 0.95);
+    }
+    .service-card:hover::after { transform: scaleX(1); }
+
+    .service-icon {
+      width: 52px; height: 52px;
+      background: rgba(0, 255, 136, 0.08);
+      border: 1px solid rgba(0, 255, 136, 0.15);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+    }
+    .service-card:hover .service-icon {
+      background: rgba(0, 255, 136, 0.15);
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.15);
+    }
+
+    /* Why choose section */
+    .feature-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(42, 42, 42, 0.5);
+    }
+    .feature-item:last-child { border-bottom: none; }
+    .feature-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: 0.1em;
+      padding-top: 4px;
+      min-width: 24px;
+    }
+
+    /* Testimonials */
+    .testimonial-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .testimonial-card::before {
+      content: '"';
+      position: absolute;
+      top: 16px; right: 28px;
+      font-family: 'Syne', sans-serif;
+      font-size: 8rem;
+      font-weight: 800;
+      color: rgba(0, 255, 136, 0.06);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .testimonial-card:hover {
+      border-color: rgba(0, 255, 136, 0.2);
+      transform: translateY(-4px);
+    }
+
+    .stars { color: #f59e0b; font-size: 0.85rem; letter-spacing: 2px; }
+
+    /* Section labels */
+    .section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    /* CTA section */
+    .cta-section {
+      background: linear-gradient(135deg, rgba(0,255,136,0.04) 0%, rgba(255,107,0,0.03) 100%);
+      border: 1px solid rgba(0,255,136,0.12);
+      border-radius: 24px;
+    }
+
+    /* Floating WhatsApp */
+    .wa-float {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      width: 60px; height: 60px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      box-shadow: 0 8px 32px rgba(37, 211, 102, 0.4);
+      transition: all 0.3s ease;
+      cursor: none;
+      text-decoration: none;
+    }
+    .wa-float:hover {
+      transform: scale(1.12) translateY(-3px);
+      box-shadow: 0 16px 48px rgba(37, 211, 102, 0.55);
+    }
+    .wa-float::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid rgba(37, 211, 102, 0.4);
+      animation: wa-ring 2.5s ease-out infinite;
+    }
+    @keyframes wa-ring {
+      0% { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* Divider line */
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border) 20%, var(--border) 80%, transparent);
+    }
+
+    /* Fade-up animation */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .fade-up:nth-child(1) { transition-delay: 0.05s; }
+    .fade-up:nth-child(2) { transition-delay: 0.15s; }
+    .fade-up:nth-child(3) { transition-delay: 0.25s; }
+    .fade-up:nth-child(4) { transition-delay: 0.35s; }
+
+    /* Glow text */
+    .glow-text {
+      text-shadow: 0 0 40px rgba(0, 255, 136, 0.3);
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.98);
+      backdrop-filter: blur(24px);
+      z-index: 200;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #e5e5e5;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--green); }
+
+    /* Metric counter */
+    .metric {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-nav { display: none; }
+      .hero-heading { font-size: 2.2rem; }
+    }
+    @media (min-width: 769px) {
+      .hamburger-btn { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/918072226201" target="_blank" class="wa-float" title="Chat on WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    </svg>
+  </a>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button onclick="closeMobileMenu()" style="position:absolute;top:28px;right:28px;background:none;border:none;cursor:none;color:#888;font-size:1.8rem;">✕</button>
+    <a href="#home" onclick="closeMobileMenu()">Home</a>
+    <a href="#projects" onclick="closeMobileMenu()">Projects</a>
+    <a href="#services" onclick="closeMobileMenu()">Services</a>
+    <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+    <a href="https://wa.me/918072226201" target="_blank" style="color:#00ff88!important;">Book a Call →</a>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+      <a href="#home" style="text-decoration:none;cursor:none;">
+        <span style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:-0.02em;">
+          Manju<span style="color:var(--green)">.</span>Priya
+        </span>
+      </a>
+
+      <div class="desktop-nav flex items-center gap-8">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#services" class="nav-link">Services</a>
+        <a href="#contact" class="nav-link">Contact</a>
+        <a href="https://wa.me/918072226201" target="_blank" class="btn-primary">
+          Book a Call
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+        </a>
+      </div>
+
+      <button class="hamburger-btn" onclick="openMobileMenu()" style="background:none;border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:none;color:#e5e5e5;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section id="home" style="min-height:100vh;display:flex;align-items:center;padding:120px 0 80px;position:relative;overflow:hidden;">
+    <!-- Background gradient -->
+    <div style="position:absolute;top:-200px;left:-200px;width:700px;height:700px;background:radial-gradient(circle,rgba(0,255,136,0.05) 0%,transparent 65%);pointer-events:none;"></div>
+    <div style="position:absolute;bottom:-200px;right:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(255,107,0,0.04) 0%,transparent 65%);pointer-events:none;"></div>
+
+    <div class="max-w-7xl mx-auto px-6 w-full">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;" class="lg:grid-cols-2 grid-cols-1">
+
+        <!-- Left: Text -->
+        <div>
+          <div class="hero-tag">Available for new projects</div>
+
+          <h1 class="hero-heading" style="margin-bottom:28px;">
+            I build <span class="accent">high-converting</span> websites for
+            <span class="accent-o">gyms, salons</span> &amp; local businesses
+          </h1>
+
+          <p style="color:#a0a0a0;font-size:1.05rem;line-height:1.7;max-width:480px;margin-bottom:40px;font-weight:300;">
+            Modern, fast, and designed to bring you more customers. Your website should work as hard as you do.
+          </p>
+
+          <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:56px;">
+            <a href="#projects" class="btn-primary" style="font-size:0.85rem;padding:13px 26px;">
+              View My Work
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+            </a>
+            <a href="https://wa.me/918072226201" target="_blank" class="btn-wa" style="font-size:0.85rem;padding:13px 26px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+              Chat on WhatsApp
+            </a>
+          </div>
+
+          <!-- Metrics -->
+          <div style="display:flex;gap:40px;padding-top:32px;border-top:1px solid var(--border);">
+            <div>
+              <div class="metric">15+</div>
+              <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;">Projects Done</div>
+            </div>
+            <div style="width:1px;background:var(--border);"></div>
+            <div>
+              <div class="metric">100%</div>
+              <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;">Client Satisfaction</div>
+            </div>
+            <div style="width:1px;background:var(--border);"></div>
+            <div>
+              <div class="metric">7d</div>
+              <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;">Avg Delivery</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Visual -->
+        <div style="display:flex;justify-content:center;align-items:center;position:relative;">
+          <div class="hero-visual">
+            <!-- Orbs -->
+            <div class="orb" style="width:280px;height:280px;background:radial-gradient(circle,rgba(0,255,136,0.18),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:-2s;"></div>
+            <div class="orb" style="width:200px;height:200px;background:radial-gradient(circle,rgba(255,107,0,0.12),transparent 70%);top:20%;right:10%;animation-delay:-4s;"></div>
+
+            <!-- Central mockup card -->
+            <div style="position:absolute;inset:20px;background:var(--card);border:1px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,0.6);">
+              <!-- Browser chrome -->
+              <div style="background:#111;padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;">
+                <div style="width:10px;height:10px;border-radius:50%;background:#ff5f57;"></div>
+                <div style="width:10px;height:10px;border-radius:50%;background:#febc2e;"></div>
+                <div style="width:10px;height:10px;border-radius:50%;background:#28c840;"></div>
+                <div style="flex:1;background:#1e1e1e;border-radius:6px;padding:5px 12px;margin:0 16px;">
+                  <span style="font-size:0.65rem;color:#555;font-family:'DM Sans',sans-serif;">manju-gym-website.vercel.app</span>
+                </div>
+              </div>
+              <!-- Mockup content -->
+              <div style="padding:24px;height:calc(100% - 45px);">
+                <!-- Nav bar -->
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+                  <div style="font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:800;color:#fff;">PEAK<span style="color:var(--green);">FIT</span></div>
+                  <div style="display:flex;gap:10px;">
+                    <div style="width:24px;height:3px;background:var(--border);border-radius:2px;"></div>
+                    <div style="width:18px;height:3px;background:var(--border);border-radius:2px;"></div>
+                    <div style="width:20px;height:3px;background:var(--border);border-radius:2px;"></div>
+                  </div>
+                </div>
+                <!-- Hero text placeholder -->
+                <div style="margin-bottom:12px;">
+                  <div style="width:80%;height:14px;background:linear-gradient(90deg,#333,#2a2a2a);border-radius:4px;margin-bottom:8px;"></div>
+                  <div style="width:65%;height:14px;background:linear-gradient(90deg,#333,#2a2a2a);border-radius:4px;margin-bottom:8px;"></div>
+                  <div style="width:50%;height:10px;background:linear-gradient(90deg,#222,#1e1e1e);border-radius:4px;margin-bottom:20px;"></div>
+                </div>
+                <div style="width:120px;height:36px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:24px;">
+                  <span style="font-size:0.6rem;font-weight:700;font-family:'Syne',sans-serif;color:#000;">JOIN NOW</span>
+                </div>
+                <!-- Cards row -->
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                  <div style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:10px;text-align:center;">
+                    <div style="font-size:1.2rem;margin-bottom:4px;">💪</div>
+                    <div style="width:100%;height:5px;background:#222;border-radius:3px;"></div>
+                  </div>
+                  <div style="background:#111;border:1px solid rgba(0,255,136,0.2);border-radius:10px;padding:10px;text-align:center;">
+                    <div style="font-size:1.2rem;margin-bottom:4px;">🏃</div>
+                    <div style="width:100%;height:5px;background:#222;border-radius:3px;"></div>
+                  </div>
+                  <div style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:10px;text-align:center;">
+                    <div style="font-size:1.2rem;margin-bottom:4px;">🥗</div>
+                    <div style="width:100%;height:5px;background:#222;border-radius:3px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating badge: Online -->
+            <div class="hero-card-float" style="top:-20px;right:-20px;animation-delay:-1s;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse-dot 2s infinite;"></div>
+                <span style="font-size:0.72rem;font-weight:600;color:#e5e5e5;font-family:'Syne',sans-serif;">Live & Running</span>
+              </div>
+            </div>
+
+            <!-- Floating badge: Speed -->
+            <div class="hero-card-float" style="bottom:-24px;left:-24px;animation-delay:-3s;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="font-size:1.3rem;">⚡</div>
+                <div>
+                  <div style="font-size:0.72rem;font-weight:700;color:#fff;font-family:'Syne',sans-serif;">PageSpeed 98</div>
+                  <div style="font-size:0.62rem;color:var(--muted);">Blazing fast</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" style="max-width:1280px;margin:0 auto;padding:0 24px;"><div class="divider"></div></div>
+
+  <!-- PROJECTS SECTION -->
+  <section id="projects" style="padding:100px 0;">
+    <div class="max-w-7xl mx-auto px-6">
+      <div style="text-align:center;margin-bottom:64px;" class="fade-up">
+        <div class="section-label">Portfolio</div>
+        <h2 class="section-title">Work that <span style="color:var(--green);">speaks</span> for itself</h2>
+        <p style="color:var(--muted);margin-top:16px;font-size:0.95rem;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.6;">Each project is built to drive real results — more calls, more bookings, more revenue.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px;">
+
+        <!-- Card 1: Gym -->
+        <div class="project-card fade-up">
+          <div class="project-img-wrap">
+            <!-- SVG Mockup: Gym -->
+            <svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+              <defs>
+                <linearGradient id="gym-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#0a0a0a"/>
+                  <stop offset="100%" style="stop-color:#111"/>
+                </linearGradient>
+                <linearGradient id="gym-green" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#00ff88"/>
+                  <stop offset="100%" style="stop-color:#00cc66"/>
+                </linearGradient>
+              </defs>
+              <rect width="480" height="220" fill="url(#gym-bg)"/>
+              <!-- Grid lines -->
+              <line x1="0" y1="55" x2="480" y2="55" stroke="#1a1a1a" stroke-width="1"/>
+              <!-- Navbar -->
+              <rect x="0" y="0" width="480" height="40" fill="#111"/>
+              <circle cx="20" cy="20" r="5" fill="#ff5f57"/>
+              <circle cx="36" cy="20" r="5" fill="#febc2e"/>
+              <circle cx="52" cy="20" r="5" fill="#28c840"/>
+              <rect x="90" y="14" width="200" height="12" rx="6" fill="#1e1e1e"/>
+              <text x="110" y="23" fill="#555" font-size="8" font-family="sans-serif">peakfit-gym.vercel.app</text>
+              <!-- Big heading -->
+              <text x="40" y="90" fill="white" font-size="22" font-weight="800" font-family="sans-serif">TRANSFORM YOUR</text>
+              <text x="40" y="116" fill="#00ff88" font-size="22" font-weight="800" font-family="sans-serif">BODY TODAY</text>
+              <!-- CTA Button -->
+              <rect x="40" y="130" width="120" height="32" rx="8" fill="url(#gym-green)"/>
+              <text x="100" y="151" fill="#000" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">JOIN NOW →</text>
+              <!-- Stats bar -->
+              <rect x="40" y="180" width="80" height="28" rx="8" fill="#1a1a1a" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="80" y="196" fill="white" font-size="10" font-weight="700" font-family="sans-serif" text-anchor="middle">500+</text>
+              <text x="80" y="205" fill="#888" font-size="6" font-family="sans-serif" text-anchor="middle">Members</text>
+              <rect x="140" y="180" width="80" height="28" rx="8" fill="#1a1a1a" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="180" y="196" fill="#00ff88" font-size="10" font-weight="700" font-family="sans-serif" text-anchor="middle">24/7</text>
+              <text x="180" y="205" fill="#888" font-size="6" font-family="sans-serif" text-anchor="middle">Open</text>
+              <!-- Right visual: Dumbbell icon -->
+              <text x="360" y="155" fill="#1a1a1a" font-size="80" font-family="sans-serif">🏋️</text>
+              <circle cx="380" cy="110" r="50" fill="none" stroke="#00ff88" stroke-width="1" stroke-dasharray="4 6" opacity="0.3"/>
+            </svg>
+            <div class="project-img-overlay"></div>
+          </div>
+          <div style="padding:28px;position:relative;z-index:2;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <span class="badge">Gym Website</span>
+              <span style="color:var(--muted);font-size:0.7rem;">2024</span>
+            </div>
+            <h3 style="font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:700;color:#fff;margin-bottom:16px;">PeakFit Gym — Web Presence</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+              <div class="bullet-point">Increased membership inquiries by 3× in the first month</div>
+              <div class="bullet-point">Online class booking that saves staff 2 hours daily</div>
+              <div class="bullet-point">WhatsApp CTA converted 40% of visitors into leads</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <a href="https://github.com/Manjupriya-J/GymWebsite" class="btn-primary" style="font-size:0.72rem;padding:9px 16px;flex:1;justify-content:center;">
+                Live Demo
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+              </a>
+              <a href="https://github.com/Manjupriya-J/GymWebsite" class="btn-outline" style="font-size:0.72rem;padding:9px 16px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Salon -->
+        <div class="project-card fade-up">
+          <div class="project-img-wrap">
+            <svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+              <defs>
+                <linearGradient id="sal-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#0d0808"/>
+                  <stop offset="100%" style="stop-color:#130f0f"/>
+                </linearGradient>
+                <linearGradient id="sal-pink" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#ff6b9d"/>
+                  <stop offset="100%" style="stop-color:#ff8c69"/>
+                </linearGradient>
+              </defs>
+              <rect width="480" height="220" fill="url(#sal-bg)"/>
+              <rect x="0" y="0" width="480" height="40" fill="#0d0808"/>
+              <circle cx="20" cy="20" r="5" fill="#ff5f57"/>
+              <circle cx="36" cy="20" r="5" fill="#febc2e"/>
+              <circle cx="52" cy="20" r="5" fill="#28c840"/>
+              <rect x="90" y="14" width="200" height="12" rx="6" fill="#1e1414"/>
+              <text x="110" y="23" fill="#555" font-size="8" font-family="sans-serif">glam-salon.vercel.app</text>
+              <!-- Nav items -->
+              <text x="360" y="25" fill="#ff6b9d" font-size="8" font-family="sans-serif" font-weight="600">Book Now</text>
+              <text x="240" y="78" fill="#ff6b9d" font-size="9" font-family="sans-serif" font-weight="600" text-anchor="middle" letter-spacing="4">GLAM STUDIO</text>
+              <text x="240" y="100" fill="white" font-size="18" font-weight="800" font-family="sans-serif" text-anchor="middle">Your Beauty,</text>
+              <text x="240" y="122" fill="white" font-size="18" font-weight="800" font-family="sans-serif" text-anchor="middle">Our Passion.</text>
+              <rect x="160" y="132" width="160" height="30" rx="15" fill="url(#sal-pink)"/>
+              <text x="240" y="152" fill="white" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">Book Appointment ✦</text>
+              <!-- Services row -->
+              <rect x="30" y="180" width="90" height="28" rx="10" fill="#1a1010" stroke="#2d1515" stroke-width="1"/>
+              <text x="75" y="192" fill="#ff6b9d" font-size="9" font-family="sans-serif" text-anchor="middle">💄 Makeup</text>
+              <rect x="135" y="180" width="90" height="28" rx="10" fill="#1a1010" stroke="#2d1515" stroke-width="1"/>
+              <text x="180" y="192" fill="#ff6b9d" font-size="9" font-family="sans-serif" text-anchor="middle">💅 Nails</text>
+              <rect x="240" y="180" width="90" height="28" rx="10" fill="#1a1010" stroke="#2d1515" stroke-width="1"/>
+              <text x="285" y="192" fill="#ff6b9d" font-size="9" font-family="sans-serif" text-anchor="middle">✂️ Hair</text>
+              <rect x="345" y="180" width="100" height="28" rx="10" fill="#1a1010" stroke="#2d1515" stroke-width="1"/>
+              <text x="395" y="192" fill="#ff6b9d" font-size="9" font-family="sans-serif" text-anchor="middle">🧖 Spa</text>
+            </svg>
+            <div class="project-img-overlay"></div>
+          </div>
+          <div style="padding:28px;position:relative;z-index:2;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <span class="badge">Salon Website</span>
+              <span style="color:var(--muted);font-size:0.7rem;">2024</span>
+            </div>
+            <h3 style="font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:700;color:#fff;margin-bottom:16px;">Glam Studio — Booking Site</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+              <div class="bullet-point">Online booking system that fills 90% of appointment slots</div>
+              <div class="bullet-point">Gallery showcase that builds instant trust with new customers</div>
+              <div class="bullet-point">Mobile-first design — 70% of clients book from their phone</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <a href="https://github.com/Manjupriya-J/SaloonWebsite" class="btn-primary" style="font-size:0.72rem;padding:9px 16px;flex:1;justify-content:center;">
+                Live Demo
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+              </a>
+              <a href="https://github.com/Manjupriya-J/SaloonWebsite" class="btn-outline" style="font-size:0.72rem;padding:9px 16px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Portfolio -->
+        <div class="project-card fade-up">
+          <div class="project-img-wrap">
+            <svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+              <defs>
+                <linearGradient id="port-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#090912"/>
+                  <stop offset="100%" style="stop-color:#0d0d1a"/>
+                </linearGradient>
+                <linearGradient id="port-purple" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#7c3aed"/>
+                  <stop offset="100%" style="stop-color:#a78bfa"/>
+                </linearGradient>
+              </defs>
+              <rect width="480" height="220" fill="url(#port-bg)"/>
+              <rect x="0" y="0" width="480" height="40" fill="#090912"/>
+              <circle cx="20" cy="20" r="5" fill="#ff5f57"/>
+              <circle cx="36" cy="20" r="5" fill="#febc2e"/>
+              <circle cx="52" cy="20" r="5" fill="#28c840"/>
+              <rect x="90" y="14" width="200" height="12" rx="6" fill="#13131e"/>
+              <text x="110" y="23" fill="#555" font-size="8" font-family="sans-serif">dev-portfolio.vercel.app</text>
+              <!-- Profile area -->
+              <circle cx="80" cy="130" r="36" fill="#13131e" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="80" y="136" font-size="28" text-anchor="middle">👩‍💻</text>
+              <!-- Name & title -->
+              <text x="140" y="100" fill="white" font-size="16" font-weight="800" font-family="sans-serif">Frontend Developer</text>
+              <text x="140" y="118" fill="#a78bfa" font-size="9" font-family="sans-serif">React · Tailwind · Next.js</text>
+              <!-- Code lines -->
+              <rect x="140" y="130" width="120" height="5" rx="3" fill="#1e1e2e"/>
+              <rect x="140" y="140" width="90" height="5" rx="3" fill="#1e1e2e"/>
+              <rect x="140" y="150" width="105" height="5" rx="3" fill="#1e1e2e"/>
+              <rect x="140" y="163" width="100" height="24" rx="6" fill="url(#port-purple)"/>
+              <text x="190" y="178" fill="white" font-size="8" font-weight="600" font-family="sans-serif" text-anchor="middle">View Work →</text>
+              <!-- Floating stats -->
+              <rect x="290" y="65" width="160" height="145" rx="14" fill="#13131e" stroke="#1e1e2e" stroke-width="1"/>
+              <text x="370" y="88" fill="#888" font-size="7" font-family="sans-serif" text-anchor="middle" letter-spacing="2">SKILLS</text>
+              <rect x="306" y="96" width="60" height="6" rx="3" fill="#7c3aed" opacity="0.8"/>
+              <text x="374" y="101" fill="#888" font-size="6" font-family="sans-serif">React 95%</text>
+              <rect x="306" y="108" width="44" height="6" rx="3" fill="#00ff88" opacity="0.8"/>
+              <text x="358" y="113" fill="#888" font-size="6" font-family="sans-serif">CSS 80%</text>
+              <rect x="306" y="120" width="50" height="6" rx="3" fill="#ff6b00" opacity="0.8"/>
+              <text x="364" y="125" fill="#888" font-size="6" font-family="sans-serif">JS 88%</text>
+              <line x1="306" y1="140" x2="434" y2="140" stroke="#1e1e2e" stroke-width="1"/>
+              <text x="370" y="158" fill="white" font-size="14" font-weight="800" font-family="sans-serif" text-anchor="middle">15+</text>
+              <text x="370" y="169" fill="#888" font-size="6" font-family="sans-serif" text-anchor="middle">Projects</text>
+              <text x="370" y="190" fill="#00ff88" font-size="9" font-weight="600" font-family="sans-serif" text-anchor="middle">Available ●</text>
+            </svg>
+            <div class="project-img-overlay"></div>
+          </div>
+          <div style="padding:28px;position:relative;z-index:2;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <span class="badge">Portfolio Site</span>
+              <span style="color:var(--muted);font-size:0.7rem;">2024</span>
+            </div>
+            <h3 style="font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:700;color:#fff;margin-bottom:16px;">Developer Portfolio — Personal Brand</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+              <div class="bullet-point">Premium design that attracts ₹20K+ freelance clients</div>
+              <div class="bullet-point">WhatsApp integration converts visitors into paying clients</div>
+              <div class="bullet-point">PageSpeed 98 — ranks on Google, found by businesses</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <a href="#" class="btn-primary" style="font-size:0.72rem;padding:9px 16px;flex:1;justify-content:center;">
+                Live Demo
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+              </a>
+              <a href="#" class="btn-outline" style="font-size:0.72rem;padding:9px 16px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" style="max-width:1280px;margin:0 auto;padding:0 24px;"><div class="divider"></div></div>
+
+  <!-- SERVICES SECTION -->
+  <section id="services" style="padding:100px 0;">
+    <div class="max-w-7xl mx-auto px-6">
+      <div style="text-align:center;margin-bottom:64px;" class="fade-up">
+        <div class="section-label">Services</div>
+        <h2 class="section-title">What I <span style="color:var(--green);">deliver</span></h2>
+        <p style="color:var(--muted);margin-top:16px;font-size:0.95rem;max-width:440px;margin-left:auto;margin-right:auto;line-height:1.6;">Everything you need to establish a strong online presence and attract more customers.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
+
+        <!-- Service 1 -->
+        <div class="service-card fade-up">
+          <div class="service-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          </div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:10px;">Business Websites</h3>
+          <p style="color:#888;font-size:0.85rem;line-height:1.65;font-weight:300;">A professional website that works 24/7 to attract new customers, showcase your services, and build trust with your audience.</p>
+          <div style="margin-top:20px;display:flex;align-items:center;gap:6px;color:var(--green);font-size:0.78rem;font-weight:600;font-family:'Syne',sans-serif;">
+            Starting ₹8,000
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+          </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="service-card fade-up">
+          <div class="service-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:10px;">Landing Pages</h3>
+          <p style="color:#888;font-size:0.85rem;line-height:1.65;font-weight:300;">Laser-focused pages built to convert visitors into paying customers. Perfect for offers, promotions, and new service launches.</p>
+          <div style="margin-top:20px;display:flex;align-items:center;gap:6px;color:var(--green);font-size:0.78rem;font-weight:600;font-family:'Syne',sans-serif;">
+            Starting ₹5,000
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+          </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="service-card fade-up">
+          <div class="service-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:10px;">Website Redesign</h3>
+          <p style="color:#888;font-size:0.85rem;line-height:1.65;font-weight:300;">Your old website is losing you customers. I'll rebuild it with modern design that makes visitors trust you and take action.</p>
+          <div style="margin-top:20px;display:flex;align-items:center;gap:6px;color:var(--orange);font-size:0.78rem;font-weight:600;font-family:'Syne',sans-serif;">
+            Most Popular ✦
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+          </div>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="service-card fade-up">
+          <div class="service-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          </div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:10px;">WhatsApp Integration</h3>
+          <p style="color:#888;font-size:0.85rem;line-height:1.65;font-weight:300;">Turn every website visitor into a WhatsApp lead. Smart integration with pre-filled messages so customers contact you in one tap.</p>
+          <div style="margin-top:20px;display:flex;align-items:center;gap:6px;color:var(--green);font-size:0.78rem;font-weight:600;font-family:'Syne',sans-serif;">
+            Add-on Service
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" style="max-width:1280px;margin:0 auto;padding:0 24px;"><div class="divider"></div></div>
+
+  <!-- WHY CHOOSE ME -->
+  <section style="padding:100px 0;">
+    <div class="max-w-7xl mx-auto px-6">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;" class="lg:grid-cols-2 grid-cols-1">
+
+        <!-- Left: heading + visual -->
+        <div class="fade-up">
+          <div class="section-label">Why Work With Me</div>
+          <h2 class="section-title" style="margin-bottom:24px;">
+            Not just a website.<br/>
+            A <span style="color:var(--green);">growth tool.</span>
+          </h2>
+          <p style="color:#888;font-size:0.95rem;line-height:1.7;margin-bottom:40px;font-weight:300;">
+            I don't just build websites — I build systems that attract customers, build credibility, and grow your business while you sleep.
+          </p>
+
+          <!-- Big visual card -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:radial-gradient(circle,rgba(0,255,136,0.08),transparent 70%);pointer-events:none;"></div>
+            <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;">
+              <div style="font-size:2rem;">🚀</div>
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:1rem;margin-bottom:6px;">Built for local business owners</div>
+                <div style="color:#888;font-size:0.82rem;line-height:1.6;font-weight:300;">I understand what gym owners, salon managers, and shop owners actually need — not complex tech, but a website that gets them more customers.</div>
+              </div>
+            </div>
+            <div style="height:1px;background:var(--border);margin-bottom:20px;"></div>
+            <div style="display:flex;justify-content:space-between;">
+              <div style="text-align:center;">
+                <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--green);">7</div>
+                <div style="font-size:0.72rem;color:#888;">Day Delivery</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--green);">∞</div>
+                <div style="font-size:0.72rem;color:#888;">Free Revisions</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--green);">24/7</div>
+                <div style="font-size:0.72rem;color:#888;">Support</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: feature list -->
+        <div class="fade-up">
+          <div class="feature-item">
+            <div class="feature-num">01</div>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:0.95rem;margin-bottom:6px;">Fast Delivery — 3 Days or Less</div>
+              <div style="color:#888;font-size:0.83rem;line-height:1.6;font-weight:300;">No month-long waits. Most projects launch within 72 hours so you start getting customers faster.</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-num">02</div>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:0.95rem;margin-bottom:6px;">Mobile-First Design</div>
+              <div style="color:#888;font-size:0.83rem;line-height:1.6;font-weight:300;">80% of your customers browse on phones. Every site I build is designed for mobile first, desktop second.</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-num">03</div>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:0.95rem;margin-bottom:6px;">Clean, Modern UI That Builds Trust</div>
+              <div style="color:#888;font-size:0.83rem;line-height:1.6;font-weight:300;">A beautiful website makes visitors trust you before they even read a word. First impressions are everything.</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-num">04</div>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:0.95rem;margin-bottom:6px;">Direct WhatsApp Support</div>
+              <div style="color:#888;font-size:0.83rem;line-height:1.6;font-weight:300;">No ticket system, no waiting 5 days. Message me directly on WhatsApp and get answers fast.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" style="max-width:1280px;margin:0 auto;padding:0 24px;"><div class="divider"></div></div>
+
+  <!-- TESTIMONIALS -->
+  <section style="padding:100px 0;">
+    <div class="max-w-7xl mx-auto px-6">
+      <div style="text-align:center;margin-bottom:64px;" class="fade-up">
+        <div class="section-label">Testimonials</div>
+        <h2 class="section-title">What clients <span style="color:var(--green);">say</span></h2>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;">
+
+        <div class="testimonial-card fade-up">
+          <div class="stars">★★★★★</div>
+          <p style="color:#c0c0c0;font-size:0.88rem;line-height:1.75;margin:18px 0 24px;font-weight:300;font-style:italic;">
+            "Our gym bookings doubled after launching the new website. Manju delivered in just 3 days and the design looks better than websites I've seen from agencies charging ₹50K+."
+          </p>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#00ff88,#00aa55);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Syne',sans-serif;color:#000;font-size:0.9rem;">RK</div>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;color:#fff;">Rajesh Kumar</div>
+              <div style="font-size:0.72rem;color:#888;">Owner, PeakFit Gym — Chennai</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card fade-up">
+          <div class="stars">★★★★★</div>
+          <p style="color:#c0c0c0;font-size:0.88rem;line-height:1.75;margin:18px 0 24px;font-weight:300;font-style:italic;">
+            "My clients now book appointments directly through the website. No more missed calls! Manju built exactly what I needed — clean, beautiful, and so easy for customers to use."
+          </p>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff6b9d,#ff8c69);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Syne',sans-serif;color:#fff;font-size:0.9rem;">PS</div>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;color:#fff;">Priya Sharma</div>
+              <div style="font-size:0.72rem;color:#888;">Owner, Glam Studio Salon — Coimbatore</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card fade-up">
+          <div class="stars">★★★★★</div>
+          <p style="color:#c0c0c0;font-size:0.88rem;line-height:1.75;margin:18px 0 24px;font-weight:300;font-style:italic;">
+            "I was skeptical about spending on a website, but it paid for itself in the first week. New customers keep telling me they found us online. Best investment for my business."
+          </p>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff6b00,#ff9500);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Syne',sans-serif;color:#fff;font-size:0.9rem;">AV</div>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;color:#fff;">Arun Venkat</div>
+              <div style="font-size:0.72rem;color:#888;">Owner, Fresh Bites Restaurant — Erode</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT SECTION -->
+  <section id="contact" style="padding:80px 0 120px;">
+    <div class="max-w-4xl mx-auto px-6">
+      <div class="cta-section" style="padding:72px 64px;text-align:center;" class="fade-up">
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);color:var(--green);font-size:0.72rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:28px;">
+          <span style="width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse-dot 2s infinite;display:inline-block;"></span>
+          Ready to start your project
+        </div>
+
+        <h2 style="font-family:'Syne',sans-serif;font-size:clamp(2.2rem,5vw,3.4rem);font-weight:800;color:#fff;line-height:1.08;letter-spacing:-0.02em;margin-bottom:20px;" class="glow-text">
+          Let's Build Your<br/><span style="color:var(--green);">Website</span>
+        </h2>
+
+        <p style="color:#888;font-size:0.95rem;line-height:1.7;max-width:500px;margin:0 auto 44px;font-weight:300;">
+          You focus on running your business. I'll build a website that attracts customers 24/7. Let's talk about what you need — no jargon, just results.
+        </p>
+
+        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:40px;">
+          <a href="https://wa.me/918072226201?text=Hi%20Manju!%20I%20want%20to%20build%20a%20website%20for%20my%20business." target="_blank" class="btn-wa" style="padding:16px 32px;font-size:0.9rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            Chat on WhatsApp
+          </a>
+          <a href="mailto:manjupriya04cse@email.com" class="btn-outline" style="padding:16px 32px;font-size:0.9rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Send Email
+          </a>
+        </div>
+
+        <p style="color:#555;font-size:0.78rem;">Usually responds within 2 hours · Free consultation · No commitment required</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="border-top:1px solid var(--border);padding:40px 0;">
+    <div class="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-6">
+      <div>
+        <span style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:#fff;letter-spacing:-0.02em;">
+          Manju<span style="color:var(--green);">.</span>Priya
+        </span>
+        <p style="color:#555;font-size:0.75rem;margin-top:6px;">Building the web, one local business at a time.</p>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a href="https://github.com" target="_blank" style="width:40px;height:40px;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all 0.25s;text-decoration:none;cursor:none;" onmouseover="this.style.borderColor='#00ff88';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#888"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </a>
+        <a href="https://linkedin.com" target="_blank" style="width:40px;height:40px;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all 0.25s;text-decoration:none;cursor:none;" onmouseover="this.style.borderColor='#00ff88';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#888"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+        <a href="https://wa.me/918072226201" target="_blank" style="width:40px;height:40px;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all 0.25s;text-decoration:none;cursor:none;" onmouseover="this.style.borderColor='#25D366';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#888"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        </a>
+      </div>
+
+      <div style="color:#444;font-size:0.72rem;">
+        © 2025 Manju Priya. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.left = mouseX - 4 + 'px';
+      dot.style.top = mouseY - 4 + 'px';
+    });
+
+    function animateRing() {
+      ringX += (mouseX - ringX - 18) * 0.12;
+      ringY += (mouseY - ringY - 18) * 0.12;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, button, .project-card, .service-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        ring.style.width = '52px';
+        ring.style.height = '52px';
+        ring.style.borderColor = 'rgba(0,255,136,0.7)';
+        ring.style.marginLeft = '-8px';
+        ring.style.marginTop = '-8px';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.width = '36px';
+        ring.style.height = '36px';
+        ring.style.borderColor = 'rgba(0,255,136,0.4)';
+        ring.style.marginLeft = '0';
+        ring.style.marginTop = '0';
+      });
+    });
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Fade-up on scroll
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Mobile menu
+    function openMobileMenu() {
+      document.getElementById('mobileMenu').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMobileMenu() {
+      document.getElementById('mobileMenu').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Responsive: hero grid
+    function setHeroLayout() {
+      const heroGrid = document.querySelector('#home > div > div');
+      if (heroGrid) {
+        if (window.innerWidth < 768) {
+          heroGrid.style.gridTemplateColumns = '1fr';
+          heroGrid.style.gap = '48px';
+          heroGrid.style.textAlign = 'center';
+        } else {
+          heroGrid.style.gridTemplateColumns = '1fr 1fr';
+          heroGrid.style.gap = '64px';
+          heroGrid.style.textAlign = 'left';
+        }
+      }
+      const whyGrid = document.querySelector('#contact')?.previousElementSibling?.previousElementSibling?.querySelector('.max-w-7xl > div');
+      // Also handle Why Choose Me grid
+      document.querySelectorAll('section > div > div').forEach(grid => {
+        const computed = window.getComputedStyle(grid);
+        if (grid.style.gridTemplateColumns && grid.style.gridTemplateColumns.includes('1fr 1fr') && window.innerWidth < 768) {
+          grid.style.gridTemplateColumns = '1fr';
+          grid.style.gap = '48px';
+        }
+      });
+    }
+
+    window.addEventListener('resize', setHeroLayout);
+    setHeroLayout();
+
+    // Hero entrance animation
+    const heroElements = document.querySelectorAll('#home .hero-tag, #home .hero-heading, #home p, #home .flex');
+    heroElements.forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+      el.style.transitionDelay = (i * 0.1 + 0.2) + 's';
+      setTimeout(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, 100);
+    });
+  </script>
+</body>
+</html>
